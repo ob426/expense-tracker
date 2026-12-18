@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pocket Ledger – tests</title>
+  <meta name="color-scheme" content="light dark">
+  <style>
+    :root { --ok: #1f7a4d; --bad: #b3261e; --muted: #5a6661; --border: #dde2de; --bg: #f5f6f4; --surface: #fff; --text: #1c2421; }
+    @media (prefers-color-scheme: dark) {
+      :root { --ok: #6bd49b; --bad: #ff8a80; --muted: #a3b0aa; --border: #2b3632; --bg: #0f1412; --surface: #171e1b; --text: #e7ece9; }
+    }
+    body { font: 15px/1.5 system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+    main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
+    #summary { font-size: 1.1rem; font-weight: 700; padding: 0.8rem 1rem; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+    #summary.pass { color: var(--ok); } #summary.fail { color: var(--bad); }
+    section { margin-top: 1.25rem; }
+    h2 { font-size: 1rem; margin: 0 0 0.4rem; }
+    ul { list-style: none; padding: 0; margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+    li { padding: 0.4rem 0.8rem; border-top: 1px solid var(--border); font-size: 0.92rem; }
+    li:first-child { border-top: 0; }
+    .ok::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+    .bad::before { content: "✗ "; color: var(--bad); font-weight: 700; }
+    .bad { color: var(--bad); }
+    pre { margin: 0.3rem 0 0; white-space: pre-wrap; font-size: 0.8rem; color: var(--muted); }
+    a { color: inherit; }
+  </style>
+  <script type="module" src="js/tests.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Pocket Ledger – unit tests</h1>
+    <p>Runs the pure functions in <code>js/logic.js</code> and <code>js/charts.js</code> directly in your browser. No framework, no network. <a href="index.html">Back to the app</a>.</p>
+    <p id="summary" role="status" aria-live="polite">Running…</p>
+    <div id="results"></div>
+  </main>
+</body>
+</html>

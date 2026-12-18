@@ -1,0 +1,10 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Personal data exported from the app: never commit real finances
+pocket-ledger-*.csv
+*.local.csv

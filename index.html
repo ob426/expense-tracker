@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pocket Ledger – a private, local-first expense tracker</title>
+  <meta name="description" content="A privacy-first personal expense tracker with budgets, charts, CSV import/export and transparent behavioural-science insights. Data never leaves your browser.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23256d5a'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E£%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">£</span>
+        <div>
+          <h1>Pocket Ledger</h1>
+          <p class="tagline">Private expense tracking. Your data stays in this browser.</p>
+        </div>
+      </div>
+      <nav aria-label="Data actions" class="header-actions">
+        <button type="button" class="btn" id="btn-demo">Load demo data</button>
+        <button type="button" class="btn" id="btn-import">Import CSV</button>
+        <input type="file" id="file-import" accept=".csv,text/csv" hidden>
+        <button type="button" class="btn" id="btn-export">Export CSV</button>
+        <button type="button" class="btn btn-danger-quiet" id="btn-clear">Clear data</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="demo-banner" class="demo-banner" hidden>
+    <div class="wrap">You are viewing <strong>fictional demo data</strong> for a student budget. Nothing here relates to a real person. <button type="button" class="link-btn" id="btn-banner-clear">Clear it</button> to start fresh.</div>
+  </div>
+
+  <main id="main" class="wrap">
+    <section class="month-bar" aria-label="Month">
+      <button type="button" class="icon-btn" id="prev-month" aria-label="Previous month">‹</button>
+      <h2 id="month-title" aria-live="polite">Month</h2>
+      <button type="button" class="icon-btn" id="next-month" aria-label="Next month">›</button>
+      <button type="button" class="btn btn-small" id="this-month">This month</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-primary" id="btn-add"><span aria-hidden="true">＋</span> Add transaction</button>
+    </section>
+
+    <section class="cards" aria-label="Month summary">
+      <article class="card stat"><h3>Income</h3><p class="stat-value income" id="stat-income">£0.00</p></article>
+      <article class="card stat"><h3>Spending</h3><p class="stat-value expense" id="stat-expense">£0.00</p></article>
+      <article class="card stat"><h3>Net</h3><p class="stat-value" id="stat-net">£0.00</p></article>
+      <article class="card stat"><h3>Kept</h3><p class="stat-value" id="stat-rate">–</p><p class="stat-hint">share of income not spent</p></article>
+    </section>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="h-category">
+        <div class="card-head"><h3 id="h-category">Spending by category</h3></div>
+        <div class="donut-wrap">
+          <div id="donut"></div>
+          <ul class="legend" id="donut-legend"></ul>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-trend">
+        <div class="card-head">
+          <h3 id="h-trend">Six-month trend</h3>
+          <ul class="key" aria-hidden="true"><li><span class="swatch income"></span>Income</li><li><span class="swatch expense"></span>Spending</li></ul>
+        </div>
+        <div id="trend" class="trend-wrap"></div>
+        <details class="data-table">
+          <summary>Show as table</summary>
+          <div id="trend-table"></div>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-budgets">
+        <div class="card-head">
+          <h3 id="h-budgets">Monthly budgets</h3>
+          <button type="button" class="btn btn-small" id="btn-budgets">Edit budgets</button>
+        </div>
+        <ul class="budgets" id="budget-list"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="h-insights">
+        <div class="card-head">
+          <h3 id="h-insights">Insights</h3>
+          <span class="muted small">Simple rules, shown with their working</span>
+        </div>
+        <ul class="insights" id="insight-list"></ul>
+        <button type="button" class="link-btn insights-more" id="insights-more" aria-controls="insight-list" hidden>Show more</button>
+      </section>
+    </div>
+
+    <section class="card transactions" aria-labelledby="h-tx">
+      <div class="card-head">
+        <h3 id="h-tx">Transactions</h3>
+        <span class="muted small" id="tx-count" aria-live="polite"></span>
+      </div>
+      <form class="filters" id="filters" role="search" aria-label="Filter transactions">
+        <div class="field">
+          <label for="f-query">Search</label>
+          <input type="search" id="f-query" placeholder="Note, category or amount" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-scope">Period</label>
+          <select id="f-scope"><option value="month">Selected month</option><option value="all">All time</option></select>
+        </div>
+        <div class="field">
+          <label for="f-type">Type</label>
+          <select id="f-type"><option value="all">All</option><option value="expense">Spending</option><option value="income">Income</option></select>
+        </div>
+        <div class="field">
+          <label for="f-category">Category</label>
+          <select id="f-category"><option value="all">All categories</option></select>
+        </div>
+        <button type="reset" class="btn btn-small" id="f-reset">Reset</button>
+      </form>
+      <div class="table-scroll">
+        <table class="tx-table">
+          <caption class="visually-hidden">Transactions matching the filters, newest first</caption>
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">Note</th><th scope="col">Category</th><th scope="col" class="num">Amount</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+          </thead>
+          <tbody id="tx-body"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="tx-empty" hidden></p>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>Pocket Ledger stores everything in your browser’s localStorage. Nothing is uploaded. <a href="https://github.com/ob426/expense-tracker">Source on GitHub</a> · <a href="tests.html">Run the tests</a></p>
+  </footer>
+
+  <!-- Add / edit transaction -->
+  <dialog id="tx-dialog" aria-labelledby="tx-dialog-title">
+    <form method="dialog" id="tx-form" novalidate>
+      <h2 id="tx-dialog-title">Add transaction</h2>
+      <fieldset class="segmented">
+        <legend class="visually-hidden">Type</legend>
+        <input type="radio" name="type" id="t-expense" value="expense" checked><label for="t-expense">Spending</label>
+        <input type="radio" name="type" id="t-income" value="income"><label for="t-income">Income</label>
+      </fieldset>
+      <div class="form-grid">
+        <div class="field">
+          <label for="tx-amount">Amount (£)</label>
+          <input id="tx-amount" name="amount" inputmode="decimal" required autocomplete="off" aria-describedby="tx-amount-err">
+          <p class="field-error" id="tx-amount-err"></p>
+        </div>
+        <div class="field">
+          <label for="tx-date">Date</label>
+          <input id="tx-date" name="date" type="date" required aria-describedby="tx-date-err">
+          <p class="field-error" id="tx-date-err"></p>
+        </div>
+        <div class="field">
+          <label for="tx-category">Category</label>
+          <select id="tx-category" name="category" required></select>
+        </div>
+        <div class="field span-2">
+          <label for="tx-note">Note <span class="muted">(optional)</span></label>
+          <input id="tx-note" name="note" maxlength="140" autocomplete="off">
+        </div>
+      </div>
+      <p class="form-error" id="tx-form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" value="cancel" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary" value="save" id="tx-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Budgets -->
+  <dialog id="budget-dialog" aria-labelledby="budget-dialog-title">
+    <form method="dialog" id="budget-form" novalidate>
+      <h2 id="budget-dialog-title">Monthly budgets</h2>
+      <p class="muted">Set a monthly limit for any spending category. Leave blank for no budget. You’ll see a warning at 80%.</p>
+      <div class="budget-grid" id="budget-fields"></div>
+      <p class="form-error" id="budget-form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save budgets</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirm -->
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <form method="dialog">
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p id="confirm-body"></p>
+      <div class="dialog-actions">
+        <button type="submit" class="btn" value="cancel" autofocus>Cancel</button>
+        <button type="submit" class="btn btn-danger" value="ok" id="confirm-ok">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Import result -->
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <form method="dialog">
+      <h2 id="import-title">Import</h2>
+      <div id="import-body"></div>
+      <details class="csv-help">
+        <summary>CSV format</summary>
+        <p>First row must be a header. Required columns: <code>date</code>, <code>amount</code>. Optional: <code>type</code>, <code>category</code>, <code>note</code>. Column order does not matter.</p>
+        <pre>date,type,amount,category,note
+2026-03-07,expense,3.20,Coffee &amp; snacks,"Flat white, oat milk"
+07/03/2026,income,450.00,Wages,Café shifts
+2026-03-08,,-12.99,Subscriptions,Streaming</pre>
+        <p>Dates can be <code>YYYY-MM-DD</code> or UK <code>DD/MM/YYYY</code>. If <code>type</code> is blank, a negative amount is spending and a positive one is income.</p>
+      </details>
+      <div class="dialog-actions">
+        <button type="submit" class="btn btn-primary" autofocus>Done</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
