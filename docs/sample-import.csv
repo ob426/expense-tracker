@@ -1,0 +1,9 @@
+date,type,amount,category,note
+2026-11-03,income,520.00,Wages,Part-time shifts
+2026-11-03,expense,3.20,Coffee & snacks,"Flat white, oat milk"
+04/11/2026,expense,42.10,Groceries,Weekly shop
+2026-11-05,,-11.99,Subscriptions,Music streaming
+2026-11-06,expense,"1,250.00",Rent,"Rent for ""the big room"""
+2026-11-07,expense,18.50,Eating out,"Birthday meal
+(split four ways)"
+2026-11-08,expense,abc,Other,This row is deliberately invalid
